@@ -5,9 +5,9 @@ import CardValidator from "../CardValidator";
 
 describe("CardValidator Unit Tests", () => {
   test("Validates card numbers using Luhn algorithm", () => {
-    expect(CardValidator.isValidLuhn("4532015112830366")).toBe(true);
-    expect(CardValidator.isValidLuhn("6011000990139424")).toBe(true);
-    expect(CardValidator.isValidLuhn("1234567812345671")).toBe(false);
+    expect(CardValidator.isValidLuhn("4532015112830366")).toBe(true);  // Валидная Visa
+    expect(CardValidator.isValidLuhn("6011000990139424")).toBe(true); // Валидная Discover
+    expect(CardValidator.isValidLuhn("1234567812345671")).toBe(false); // Невалидный номер
   });
 
   test("Detects the correct card type based on the card number", () => {
@@ -39,6 +39,7 @@ describe("CardValidator Unit Tests", () => {
     expect(CardValidator.getCardType("30253532089223")).toBe("diners_club");
     expect(CardValidator.getCardType("30472399561633")).toBe("diners_club");
 
+    // Тестируем невалидные/неизвестные номера карт
     expect(CardValidator.getCardType("0000000000000000")).toBe(null);
     expect(CardValidator.getCardType("9999999999999999")).toBe(null);
     expect(CardValidator.getCardType("qwertepass123456")).toBe(null);

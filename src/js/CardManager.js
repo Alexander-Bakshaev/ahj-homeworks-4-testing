@@ -12,7 +12,7 @@ class CardManager {
 
   updateCardDisplay() {
     const cardNumber = this.input.value.trim();
-    const { type } = CardValidator.validate(cardNumber);
+    const {type} = CardValidator.validate(cardNumber);
 
     if (!cardNumber) {
       this.cards.forEach((card) => card.classList.remove("cdisabled"));
@@ -31,7 +31,7 @@ class CardManager {
 
   handleSubmit() {
     const cardNumber = this.input.value.trim();
-    const { isValid } = CardValidator.validate(cardNumber);
+    const {isValid} = CardValidator.validate(cardNumber);
 
     if (!isValid) {
       alert("Некорректный номер карты");

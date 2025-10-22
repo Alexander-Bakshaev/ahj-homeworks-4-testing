@@ -5,7 +5,7 @@ import CardManager from "../CardManager.js";
 import CardValidator from "../CardValidator.js";
 
 jest.mock("../CardValidator.js", () => ({
-  validate: jest.fn(() => ({ type: null, isValid: false })),
+  validate: jest.fn(() => ({type: null, isValid: false})),
 }));
 
 describe("CardManager tests", () => {
@@ -15,7 +15,7 @@ describe("CardManager tests", () => {
   beforeAll(() => {
     originalLocation = window.location;
     delete window.location;
-    window.location = { reload: jest.fn() };
+    window.location = {reload: jest.fn()};
   });
 
   afterAll(() => {
@@ -54,14 +54,13 @@ describe("CardManager tests", () => {
   test("Displays all cards when input is empty", () => {
     inputElement.value = "";
     cardManager.updateCardDisplay();
-
     cardsElements.forEach((card) => {
       expect(card.classList.contains("cdisabled")).toBe(false);
     });
   });
 
   test("Disables all cards except detected type", () => {
-    CardValidator.validate.mockReturnValue({ type: "visa", isValid: true });
+    CardValidator.validate.mockReturnValue({type: "visa", isValid: true});
     inputElement.value = "4111111111111111";
     cardManager.updateCardDisplay();
 
@@ -77,20 +76,22 @@ describe("CardManager tests", () => {
   });
 
   test("Shows alert on invalid card submission", () => {
-    CardValidator.validate.mockReturnValue({ type: null, isValid: false });
-    inputElement.value = "1234567812345678";
-
+    const invalidCardNumber = "1234567812345678";
+    CardValidator.validate.mockReturnValue({type: null, isValid: false});
+    inputElement.value = invalidCardNumber;
     global.alert = jest.fn();
+
     cardManager.handleSubmit();
 
     expect(global.alert).toHaveBeenCalledWith("Некорректный номер карты");
   });
 
   test("Shows alert on valid card submission", () => {
-    CardValidator.validate.mockReturnValue({ type: "visa", isValid: true });
-    inputElement.value = "4111111111111111";
-
+    const validVisaCard = "4111111111111111";
+    CardValidator.validate.mockReturnValue({type: "visa", isValid: true});
+    inputElement.value = validVisaCard;
     global.alert = jest.fn();
+
     cardManager.handleSubmit();
 
     expect(global.alert).toHaveBeenCalledWith("Оплата произведена");
@@ -108,7 +109,7 @@ describe("CardManager tests", () => {
   });
 
   test("Does not modify card elements when type is null", () => {
-    CardValidator.validate.mockReturnValue({ type: null, isValid: false });
+    CardValidator.validate.mockReturnValue({type: null, isValid: false});
     inputElement.value = "0000000000000000";
 
     cardManager.updateCardDisplay();

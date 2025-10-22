@@ -1,55 +1,68 @@
-import puppeteer from "puppeteer";
+import puppeteer from 'puppeteer';
 
-describe("Card Validation Tests", () => {
+// Конфигурация тестов
+const TEST_TIMEOUT = 30000;
+const APP_URL = 'http://localhost:9000';
+
+// Селекторы
+const SELECTORS = {
+  cardInput: '#card_number',
+  submitButton: '#submitform',
+};
+
+// Сообщения
+const MESSAGES = {
+  paymentSuccess: 'Оплата произведена',
+  invalidCard: 'Некорректный номер карты',
+};
+
+// Тестовые данные
+const TEST_CARDS = {
+  valid: '4556706216985053',
+  invalid: '1234567890123456',
+};
+
+describe('Card Validation E2E Tests', () => {
   let browser;
   let page;
 
   beforeAll(async () => {
-    jest.setTimeout(30000);
+    jest.setTimeout(TEST_TIMEOUT);
     browser = await puppeteer.launch({
       headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      args: ['--no-sandbox', '--disable-setuid-sandbox'],
     });
     page = await browser.newPage();
   });
 
-  test("Valid Card Number", async () => {
-    const validCardNumber = "4556706216985053";
-
-    await page.goto("http://localhost:9000/");
-    await page.waitForSelector("#card_number");
-    await page.type("#card_number", validCardNumber);
-
-    const dialogPromise = new Promise((resolve) => {
-      page.once("dialog", async (dialog) => {
-        expect(dialog.message()).toBe("Оплата произведена");
-        await dialog.dismiss();
-        resolve();
-      });
-    });
-
-    await Promise.all([page.click("#submitform"), dialogPromise]);
-  }, 30000);
-
-  test("Invalid Card Number", async () => {
-    const invalidCardNumber = "1234567890123456";
-
-    await page.goto("http://localhost:9000/");
-    await page.waitForSelector("#card_number");
-    await page.type("#card_number", invalidCardNumber);
-
-    const dialogPromise = new Promise((resolve) => {
-      page.once("dialog", async (dialog) => {
-        expect(dialog.message()).toBe("Некорректный номер карты");
-        await dialog.dismiss();
-        resolve();
-      });
-    });
-
-    await Promise.all([page.click("#submitform"), dialogPromise]);
-  }, 30000);
-
   afterAll(async () => {
     await browser.close();
   });
+
+  const setupTest = async (cardNumber, expectedMessage) => {
+    await page.goto(APP_URL);
+    await page.waitForSelector(SELECTORS.cardInput);
+    await page.type(SELECTORS.cardInput, cardNumber);
+
+    const dialogPromise = new Promise((resolve) => {
+      page.once('dialog', async (dialog) => {
+        expect(dialog.message()).toBe(expectedMessage);
+        await dialog.dismiss();
+        resolve();
+      });
+    });
+
+    await Promise.all([
+      page.click(SELECTORS.submitButton),
+      dialogPromise,
+    ]);
+  };
+
+  test('should accept valid card number', async () => {
+    await setupTest(TEST_CARDS.valid, MESSAGES.paymentSuccess);
+  }, TEST_TIMEOUT);
+
+  test('should reject invalid card number', async () => {
+    await setupTest(TEST_CARDS.invalid, MESSAGES.invalidCard);
+  }, TEST_TIMEOUT);
 });
